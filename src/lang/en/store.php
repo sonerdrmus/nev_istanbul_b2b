@@ -399,6 +399,7 @@ return [
         'quick_order_image_too_large' => 'Each image can be at most :size MB.',
         'quick_order_images_too_many' => 'You can upload at most :max images.',
         'quick_order_price_for_qty' => 'Total (:count units)',
+        'quick_order_submit' => 'Send Custom Design Request',
         'customization_step_intro' => 'Select at least one print position, or choose the option below if you do not want customization — then tap Continue.',
         'size_step_simple_qty_hint' => 'Enter the quantity using the quantity field on this page, then tap Continue to complete this step.',
         'size_table_pick_table_hint' => 'Choose a size table first, then enter quantities.',

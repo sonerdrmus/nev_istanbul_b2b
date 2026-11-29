@@ -399,6 +399,7 @@ return [
         'quick_order_image_too_large' => 'Her görsel en fazla :size MB olabilir.',
         'quick_order_images_too_many' => 'En fazla :max görsel yükleyebilirsiniz.',
         'quick_order_price_for_qty' => 'Toplam (:count adet)',
+        'quick_order_submit' => 'Özel Tasarım Talebi Gönder',
         'customization_step_intro' => 'Baskı konumu seçin veya özelleştirme istemediğinizi belirtin; ardından Devam et ile ilerleyin.',
         'size_step_simple_qty_hint' => 'Adeti sayfadaki miktar alanından girin; ardından Devam et ile bu adımı tamamlayın.',
         'size_table_pick_table_hint' => 'Önce beden tablosunu seçin, ardından adetleri girin.',

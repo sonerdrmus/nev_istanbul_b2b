@@ -1244,36 +1244,11 @@
                                     <p class="mt-2 text-xs text-slate-500">{{ __('store.product.quick_order_images_help', ['max' => 8, 'size' => 4]) }}</p>
                                     <p id="quick-order-images-error" class="mt-2 hidden text-xs font-medium text-rose-600" role="alert"></p>
                                     <div id="quick-order-image-previews" class="mt-3 flex flex-wrap gap-2"></div>
-                                    @if($canSeePrices && $baseTry !== null && $selectedCurrency)
-                                        @php
-                                            $quickTierMultiplier = 1.0;
-                                            foreach ((array) $priceTiersForStore as $quickTier) {
-                                                $qMin = (int) ($quickTier['min'] ?? 1);
-                                                $qMax = ($quickTier['max'] ?? null) === null || ($quickTier['max'] ?? '') === '' ? null : (int) $quickTier['max'];
-                                                $qMul = (float) ($quickTier['multiplier'] ?? $quickTier['unit_try'] ?? 0);
-                                                if ($minOrderProduct >= $qMin && ($qMax === null || $minOrderProduct <= $qMax) && $qMul > 0) {
-                                                    $quickTierMultiplier = $qMul;
-                                                    break;
-                                                }
-                                            }
-                                            $quickUnitTry = $baseTry * $quickTierMultiplier;
-                                            $quickUnitFormatted = $selectedCurrency->format($selectedCurrency->convertFromTRY($quickUnitTry));
-                                            $quickTotalFormatted = $selectedCurrency->format($selectedCurrency->convertFromTRY($quickUnitTry * $minOrderProduct));
-                                        @endphp
-                                        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-3">
-                                            <div class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
-                                                <span class="text-sm font-semibold text-slate-600">{{ __('store.product.unit_price_label') }}</span>
-                                                <span class="text-right text-sm font-semibold text-slate-700">{{ $quickUnitFormatted }}</span>
-                                                <span class="text-sm font-semibold text-slate-600">{{ __('store.product.quick_order_price_for_qty', ['count' => $minOrderProduct]) }}</span>
-                                                <span id="quick-order-price" class="text-right text-lg font-bold text-slate-900">{{ $quickTotalFormatted }}</span>
-                                            </div>
-                                        </div>
-                                    @endif
                                     <p id="quick-order-complete-hint" class="mt-4 text-sm text-slate-500">{{ __('store.product.quick_order_complete_hint') }}</p>
                                     @auth
                                     <button type="submit" name="after_add" value="cart" id="quick-order-complete-btn" disabled class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white shadow-md shadow-primary-600/20 hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 sm:py-3.5 sm:text-base">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                        <span>{{ __('store.product.add_to_cart') }}@if($canSeePrices && $baseTry !== null && $selectedCurrency) · {{ $quickTotalFormatted }}@endif</span>
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                        <span>{{ __('store.product.quick_order_submit') }}</span>
                                     </button>
                                     @endauth
                                     @guest
