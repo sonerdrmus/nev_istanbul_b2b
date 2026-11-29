@@ -399,7 +399,7 @@ return [
         'quick_order_image_too_large' => 'Ogni immagine può pesare al massimo :size MB.',
         'quick_order_images_too_many' => 'Puoi caricare al massimo :max immagini.',
         'quick_order_price_for_qty' => 'Totale (:count unità)',
-        'quick_order_submit' => 'Invia richiesta di design personalizzato',
+        'quick_order_submit' => 'PERSONALIZZATE QUESTO PER ME',
         'customization_step_intro' => 'Seleziona almeno una posizione di stampa oppure indica che non vuoi personalizzazioni — poi tocca Continua.',
         'size_step_simple_qty_hint' => 'Inserisci la quantità nel campo quantità in questa pagina, poi tocca Continua per completare questo passaggio.',
         'size_table_pick_table_hint' => 'Scegli prima una tabella taglie, poi inserisci le quantità.',
