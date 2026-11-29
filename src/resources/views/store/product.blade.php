@@ -248,8 +248,8 @@
         @endif
 
         @if($hasVariations && $showPurchasePanel)
-            {{-- Seçilen seçenekler özeti: ürün görselinin altında --}}
-            <div id="variation-summary-wrap" class="mt-4 lg:mt-5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm ring-1 ring-slate-900/5 sm:p-5">
+            {{-- Seçilen seçenekler özeti: ürün görselinin altında (Hızlı Sipariş’te gizlenir) --}}
+            <div id="variation-summary-wrap" class="mt-4 lg:mt-5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm ring-1 ring-slate-900/5 sm:p-5" data-detailed-only="1">
                 <p class="mb-3 flex items-center gap-2.5 text-sm font-semibold text-slate-900">
                     <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600/10 text-primary-700">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
@@ -278,7 +278,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="variation-delivery-estimate-notice" class="mt-3 rounded-xl border-2 border-sky-400/90 bg-gradient-to-br from-sky-50 via-sky-50/95 to-blue-50 px-4 py-3.5 shadow-md ring-2 ring-sky-200/70" role="status" aria-live="polite">
+                <div id="variation-delivery-estimate-notice" class="mt-3 hidden rounded-xl border-2 border-sky-400/90 bg-gradient-to-br from-sky-50 via-sky-50/95 to-blue-50 px-4 py-3.5 shadow-md ring-2 ring-sky-200/70" data-detailed-only="1" role="status" aria-live="polite">
                     <div class="flex gap-3 sm:gap-4">
                         <span class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm" aria-hidden="true">
                             <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -301,7 +301,7 @@
                 </div>
                 @endif
                 @if($canSeePrices && $baseTry !== null && $selectedCurrency)
-                <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-3">
+                <div id="product-order-price-box" class="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-3" data-detailed-only="1">
                     <div class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
                         <span class="text-sm font-semibold text-slate-600">{{ __('store.product.per_piece_price_label') }}</span>
                         <div class="text-right">
@@ -1764,8 +1764,44 @@
                             var panelMode = panel.id === 'order-mode-quick-panel' ? 'quick' : 'detailed';
                             panel.classList.toggle('hidden', panelMode !== normalizedMode);
                         });
+                        setQuickOrderDetailedChrome(normalizedMode === 'quick');
+                        if (typeof syncDeliveryEstimateNotice === 'function') {
+                            syncDeliveryEstimateNotice();
+                        }
                         if (typeof updateVariationSummaryAndButton === 'function') {
                             updateVariationSummaryAndButton();
+                        }
+                    }
+
+                    /** Hızlı siparişte seçilen seçenekler / fiyat / teslimat özetini tamamen gizle. */
+                    function setQuickOrderDetailedChrome(isQuick) {
+                        document.querySelectorAll('[data-detailed-only="1"]').forEach(function(el) {
+                            el.classList.toggle('hidden', !!isQuick);
+                            if (isQuick) {
+                                el.setAttribute('aria-hidden', 'true');
+                                el.style.display = 'none';
+                            } else {
+                                el.removeAttribute('aria-hidden');
+                                el.style.display = '';
+                            }
+                        });
+                        var summaryWrap = document.getElementById('variation-summary-wrap');
+                        if (summaryWrap) {
+                            summaryWrap.classList.toggle('hidden', !!isQuick);
+                            if (isQuick) {
+                                summaryWrap.setAttribute('aria-hidden', 'true');
+                                summaryWrap.style.display = 'none';
+                            } else {
+                                summaryWrap.removeAttribute('aria-hidden');
+                                summaryWrap.style.display = '';
+                            }
+                        }
+                        var loginCta = document.getElementById('add-to-cart-login-cta');
+                        if (loginCta) loginCta.classList.toggle('hidden', !!isQuick);
+                        var cartBtn = document.getElementById('add-to-cart-btn');
+                        if (cartBtn && isQuick) {
+                            cartBtn.disabled = true;
+                            cartBtn.classList.add('hidden');
                         }
                     }
 
@@ -4023,6 +4059,12 @@
                         var notice = document.getElementById('variation-delivery-estimate-notice');
                         var textEl = document.getElementById('variation-delivery-estimate-notice-text');
                         if (!notice || !textEl) return;
+                        var orderMode = (orderModeInput && orderModeInput.value) || 'detailed';
+                        if (orderMode === 'quick') {
+                            textEl.textContent = '';
+                            notice.classList.add('hidden');
+                            return;
+                        }
                         var est = getDeliverySelectedEstimateText();
                         if (est) {
                             textEl.textContent = est;
@@ -4198,6 +4240,7 @@
                                 btn.disabled = true;
                                 btn.classList.add('hidden');
                             }
+                            setQuickOrderDetailedChrome(true);
                             if (completeBtn) {
                                 completeBtn.disabled = !canComplete;
                             }
@@ -4206,6 +4249,7 @@
                             }
                             return;
                         }
+                        setQuickOrderDetailedChrome(false);
                         if (btn) {
                             btn.classList.remove('hidden');
                         }
