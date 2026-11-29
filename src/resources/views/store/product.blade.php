@@ -1016,7 +1016,8 @@
                                 </div>
                             </div>
                             <div id="order-mode-detailed-panel" class="order-mode-panel">
-                            <div id="product-variations" class="variation-steps-container px-3.5 sm:px-5 lg:px-6 py-4 lg:py-5" data-customization-step-index="{{ $customizationPanelStepIndex }}" data-size-step-index="{{ $sizePanelStepIndex }}" data-customization-enabled="{{ $showProductCustomization ? '1' : '0' }}" data-customization-depends-key="{{ \App\Support\ProductVariationFlowSteps::CUSTOMIZATION_DEPENDS_ON }}">
+                            @php $variationPopupRules = \App\Models\InterfacePopup::storefrontRulesForProduct((int) $product->id); @endphp
+                            <div id="product-variations" class="variation-steps-container px-3.5 sm:px-5 lg:px-6 py-4 lg:py-5" data-product-id="{{ $product->id }}" data-customization-step-index="{{ $customizationPanelStepIndex }}" data-size-step-index="{{ $sizePanelStepIndex }}" data-customization-enabled="{{ $showProductCustomization ? '1' : '0' }}" data-customization-depends-key="{{ \App\Support\ProductVariationFlowSteps::CUSTOMIZATION_DEPENDS_ON }}">
                                 @foreach($displaySteps as $step)
                                 @if($step['type'] === 'variation')
                                     @php
@@ -1379,6 +1380,29 @@
                 </div>
             </div>
 
+            {{-- Varyasyon POP-UP (admin kuralları) --}}
+            <div id="variation-rule-popup-modal" class="store-overlay fixed inset-0 z-[410] hidden items-center justify-center p-4" aria-modal="true" role="dialog" aria-labelledby="variation-rule-popup-title" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-900/65 backdrop-blur-sm" id="variation-rule-popup-backdrop"></div>
+                <div id="variation-rule-popup-dialog" class="relative w-full max-w-[800px] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200/80">
+                    <div class="flex items-start gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                        <h2 id="variation-rule-popup-title" class="min-w-0 flex-1 text-base font-semibold leading-snug text-slate-900 sm:text-lg"></h2>
+                        <button type="button" id="variation-rule-popup-close-icon" class="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-400/40" aria-label="{{ __('store.product.lightbox_close') }}">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    <div class="px-5 py-4 sm:px-6 sm:py-5">
+                        <div class="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50">
+                            <img id="variation-rule-popup-image" src="" alt="" class="mx-auto block h-auto max-h-[min(70vh,36rem)] w-full object-contain">
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 sm:px-6 sm:pb-6">
+                        <button type="button" id="variation-rule-popup-close" class="w-full rounded-xl bg-primary-600 py-3 font-semibold text-white transition-colors hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                            {{ __('store.product.zoom_ok') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             {{-- Kalıp modeli beden tablosu modal --}}
             <div id="mold-model-size-table-modal" class="store-overlay fixed inset-0 z-[400] hidden items-center justify-center p-4" aria-modal="true" role="dialog" aria-labelledby="mold-model-size-table-modal-title">
                 <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="mold-model-size-table-modal-backdrop"></div>
@@ -1561,6 +1585,95 @@
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     var PU = window.storeProductUi || {};
+                    @php
+                        if (! isset($variationPopupRules)) {
+                            $variationPopupRules = \App\Models\InterfacePopup::storefrontRulesForProduct(isset($product) ? (int) $product->id : null);
+                        }
+                    @endphp
+                    var variationPopupRules = @json($variationPopupRules);
+                    var variationPopupFired = {};
+                    var variationPopupProductId = (function() {
+                        var root = document.getElementById('product-variations');
+                        return root ? parseInt(root.getAttribute('data-product-id') || '0', 10) || 0 : 0;
+                    })();
+
+                    function closeVariationRulePopup() {
+                        var modal = document.getElementById('variation-rule-popup-modal');
+                        if (!modal) return;
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                        modal.setAttribute('aria-hidden', 'true');
+                        var img = document.getElementById('variation-rule-popup-image');
+                        if (img) img.removeAttribute('src');
+                    }
+
+                    function openVariationRulePopup(rule) {
+                        if (!rule || !rule.image_url) return;
+                        var modal = document.getElementById('variation-rule-popup-modal');
+                        var dialog = document.getElementById('variation-rule-popup-dialog');
+                        var titleEl = document.getElementById('variation-rule-popup-title');
+                        var img = document.getElementById('variation-rule-popup-image');
+                        if (!modal || !img) return;
+                        if (titleEl) titleEl.textContent = rule.title || '';
+                        img.src = rule.image_url;
+                        img.alt = rule.title || '';
+                        if (dialog) {
+                            var w = parseInt(rule.width, 10);
+                            dialog.style.maxWidth = (isFinite(w) && w > 0 ? w : 800) + 'px';
+                        }
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                        modal.setAttribute('aria-hidden', 'false');
+                    }
+
+                    function popupRuleMatchesContext(rule, ctx) {
+                        if (!rule || !ctx) return false;
+                        if (rule.product_id && variationPopupProductId && rule.product_id !== variationPopupProductId) return false;
+                        if (rule.trigger_type !== ctx.trigger_type) return false;
+                        if (rule.variation_type && rule.variation_type !== (ctx.variation_type || '')) return false;
+                        if (rule.variation_name) {
+                            var rn = String(rule.variation_name).trim().toLowerCase();
+                            var cn = String(ctx.variation_name || '').trim().toLowerCase();
+                            if (rn !== cn) return false;
+                        }
+                        if (rule.trigger_type === 'select_option') {
+                            if (rule.option_id) {
+                                if (parseInt(rule.option_id, 10) !== parseInt(ctx.option_id || 0, 10)) return false;
+                            } else if (rule.option_value) {
+                                if (String(rule.option_value) !== String(ctx.option_value || '')) return false;
+                            } else {
+                                return false;
+                            }
+                        }
+                        return true;
+                    }
+
+                    function maybeShowVariationRulePopup(ctx) {
+                        if (!Array.isArray(variationPopupRules) || !variationPopupRules.length || !ctx) return;
+                        for (var i = 0; i < variationPopupRules.length; i++) {
+                            var rule = variationPopupRules[i];
+                            if (!popupRuleMatchesContext(rule, ctx)) continue;
+                            var key = String(rule.rule_id);
+                            if (variationPopupFired[key]) continue;
+                            variationPopupFired[key] = true;
+                            openVariationRulePopup(rule);
+                            break;
+                        }
+                    }
+
+                    (function bindVariationRulePopupChrome() {
+                        var closeBtn = document.getElementById('variation-rule-popup-close');
+                        var closeIcon = document.getElementById('variation-rule-popup-close-icon');
+                        var backdrop = document.getElementById('variation-rule-popup-backdrop');
+                        if (closeBtn) closeBtn.addEventListener('click', closeVariationRulePopup);
+                        if (closeIcon) closeIcon.addEventListener('click', closeVariationRulePopup);
+                        if (backdrop) backdrop.addEventListener('click', closeVariationRulePopup);
+                        document.addEventListener('keydown', function(e) {
+                            if (e.key !== 'Escape') return;
+                            var modal = document.getElementById('variation-rule-popup-modal');
+                            if (modal && !modal.classList.contains('hidden')) closeVariationRulePopup();
+                        });
+                    })();
                     function showPriceMultipliers() {
                         return !!PU.show_price_multipliers;
                     }
@@ -5521,6 +5634,13 @@
                                 activePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             });
                         }
+                        if (activePanel && typeof maybeShowVariationRulePopup === 'function') {
+                            maybeShowVariationRulePopup({
+                                trigger_type: 'enter_variation',
+                                variation_type: activePanel.getAttribute('data-variation-type') || '',
+                                variation_name: activePanel.getAttribute('data-variation-name') || ''
+                            });
+                        }
                     }
 
                     function invalidateDownstreamStepsAfterVariationEdit(editedBlock) {
@@ -5671,6 +5791,15 @@
                         var optionValue = btn.getAttribute('data-option') || '';
                         var container = btn.closest('.product-variation-block');
                         if (!container) return;
+                        if (typeof maybeShowVariationRulePopup === 'function') {
+                            maybeShowVariationRulePopup({
+                                trigger_type: 'select_option',
+                                variation_type: container.getAttribute('data-variation-type') || '',
+                                variation_name: container.getAttribute('data-variation-name') || variation || '',
+                                option_id: btn.getAttribute('data-option-id') || '',
+                                option_value: optionValue
+                            });
+                        }
                         invalidateDownstreamStepsAfterVariationEdit(container);
                         var isMulti = (container.getAttribute('data-allows-multiple') || '') === '1';
 

@@ -18,6 +18,7 @@ use App\Filament\Resources\InterfaceDeliveryMethodVariationResource;
 use App\Filament\Resources\InterfaceFabricTypeVariationResource;
 use App\Filament\Resources\InterfaceLabelTypeVariationResource;
 use App\Filament\Resources\InterfaceMoldModelVariationResource;
+use App\Filament\Resources\InterfacePopupResource;
 use App\Filament\Resources\InterfaceProductModelVariationResource;
 use App\Filament\Resources\FooterMenuGroupResource;
 use App\Filament\Resources\FooterSettingResource;
@@ -174,6 +175,7 @@ class AdminPanelProvider extends PanelProvider
                     || request()->routeIs(InterfaceCertificateVariationResource::getRouteBaseName($panelId) . '.*')
                     || request()->routeIs(InterfaceMoldModelVariationResource::getRouteBaseName($panelId) . '.*')
                     || request()->routeIs(InterfaceProductModelVariationResource::getRouteBaseName($panelId) . '.*')
+                    || request()->routeIs(InterfacePopupResource::getRouteBaseName($panelId) . '.*')
                     || request()->routeIs(InterfaceDeliveryMethodVariationResource::getRouteBaseName($panelId) . '.*')
                     || request()->routeIs('filament.admin.pages.packaging-preferences')
                     || request()->routeIs(SizeTableResource::getRouteBaseName($panelId) . '.*')
@@ -214,6 +216,10 @@ class AdminPanelProvider extends PanelProvider
                         ->url(fn (): string => InterfaceProductModelVariationResource::getUrl(panel: $panelId))
                         ->icon('heroicon-o-squares-2x2')
                         ->isActiveWhen(fn (): bool => request()->routeIs(InterfaceProductModelVariationResource::getRouteBaseName($panelId) . '.*')),
+                    NavigationItem::make('POP-UP Yönetimi')
+                        ->url(fn (): string => InterfacePopupResource::getUrl(panel: $panelId))
+                        ->icon('heroicon-o-window')
+                        ->isActiveWhen(fn (): bool => request()->routeIs(InterfacePopupResource::getRouteBaseName($panelId) . '.*')),
                     NavigationItem::make('Teslim Şeklini Yönet')
                         ->url(fn (): string => InterfaceDeliveryMethodVariationResource::getUrl(panel: $panelId))
                         ->icon('heroicon-o-truck')
