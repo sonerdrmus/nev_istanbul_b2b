@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LocaleContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -11,7 +12,11 @@ class CustomizationChoice extends Model
 
     protected $fillable = [
         'title',
+        'title_en',
+        'title_it',
         'description',
+        'description_en',
+        'description_it',
         'allows_multiple',
         'sort_order',
         'is_active',
@@ -34,5 +39,19 @@ class CustomizationChoice extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(CustomizationChoiceAssignment::class);
+    }
+
+    public function getLocalizedTitleAttribute(): string
+    {
+        return LocaleContent::display($this->title, $this->title_en, $this->title_it);
+    }
+
+    public function getLocalizedDescriptionAttribute(): string
+    {
+        return LocaleContent::display(
+            $this->description,
+            $this->description_en,
+            $this->description_it,
+        );
     }
 }

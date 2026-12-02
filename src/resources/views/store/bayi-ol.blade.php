@@ -215,7 +215,13 @@
                             </div>
                             <div class="sm:col-span-2">
                                 <label for="country" class="{{ $labelClass }}">{{ __('store.dealer.country') }} *</label>
-                                <input id="country" name="country" type="text" value="{{ old('country') }}" required autocomplete="country-name" class="{{ $inputClass }} @error('country') border-red-400 @enderror">
+                                <select id="country" name="country" required autocomplete="country" class="{{ $inputClass }} @error('country') border-red-400 @enderror">
+                                    <option value="">{{ __('store.dealer.country_placeholder') }}</option>
+                                    @foreach(\App\Support\CountryCatalog::options() as $countryCode => $countryName)
+                                        <option value="{{ $countryCode }}" @selected(old('country') === $countryCode)>{{ $countryName }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1.5 text-xs text-slate-500">{{ __('store.dealer.country_locale_hint') }}</p>
                             </div>
                         </div>
                         <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700">
@@ -238,7 +244,12 @@
                             </div>
                             <div class="sm:col-span-2">
                                 <label for="delivery_country" class="{{ $labelClass }}">{{ __('store.dealer.delivery_country') }} *</label>
-                                <input id="delivery_country" name="delivery_country" type="text" value="{{ old('delivery_country') }}" autocomplete="shipping country-name" class="{{ $inputClass }}" @unless($showDelivery) disabled @endunless @if($showDelivery) required @endif>
+                                <select id="delivery_country" name="delivery_country" autocomplete="shipping country" class="{{ $inputClass }}" @unless($showDelivery) disabled @endunless @if($showDelivery) required @endif>
+                                    <option value="">{{ __('store.dealer.country_placeholder') }}</option>
+                                    @foreach(\App\Support\CountryCatalog::options() as $countryCode => $countryName)
+                                        <option value="{{ $countryCode }}" @selected(old('delivery_country') === $countryCode)>{{ $countryName }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
                     </div>

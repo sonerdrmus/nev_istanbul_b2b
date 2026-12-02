@@ -44,6 +44,8 @@ class DealerRequestApprover
                 'company_id' => $company->id,
                 'name' => $record->applicantDisplayName(),
                 'email' => $record->email,
+                'preferred_locale' => $record->notificationLocale(),
+                'country' => $record->country,
                 'is_admin' => false,
                 'is_approved' => true,
             ];

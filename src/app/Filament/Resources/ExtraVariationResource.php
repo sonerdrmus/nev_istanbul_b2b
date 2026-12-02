@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\LocaleNameInputs;
 use App\Filament\Resources\ExtraVariationResource\Pages;
 use App\Models\ExtraVariation;
 use App\Models\Product;
@@ -40,15 +41,17 @@ class ExtraVariationResource extends Resource
                 Forms\Components\Section::make('Varyasyon')
                     ->schema([
                         Forms\Components\TextInput::make('title')
-                            ->label('Varyasyon başlığı')
+                            ->label('Varyasyon başlığı (TR)')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Adım başlığı. Ürün sayfasında bu isimle görünür.'),
+                            ->helperText('Eşleştirme anahtarı ve adım kimliği. Çeviri için EN/IT kullanın.'),
+                        ...LocaleNameInputs::make('title', 'Varyasyon başlığı (EN)', 'Varyasyon başlığı (IT)'),
                         Forms\Components\TextInput::make('question')
-                            ->label('Varyasyon sorusu')
+                            ->label('Varyasyon sorusu (TR)')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Müşteriye sorulan metin.'),
+                            ->helperText('Müşteriye sorulan metin (TR).'),
+                        ...LocaleNameInputs::make('question', 'Varyasyon sorusu (EN)', 'Varyasyon sorusu (IT)'),
                         Forms\Components\Select::make('answer_type')
                             ->label('Varyasyon cevap şekli')
                             ->options(ExtraVariation::answerTypeOptions())
@@ -56,11 +59,14 @@ class ExtraVariationResource extends Resource
                             ->live()
                             ->native(false),
                         Forms\Components\Textarea::make('info_text')
-                            ->label('Bilgilendirme metni')
+                            ->label('Bilgilendirme metni (TR)')
                             ->rows(4)
                             ->required(fn (Get $get): bool => $get('answer_type') === ExtraVariation::TYPE_INFO)
                             ->visible(fn (Get $get): bool => $get('answer_type') === ExtraVariation::TYPE_INFO)
                             ->helperText('Müşteri seçim yapmaz; bu yazıyı okuyup devam eder.'),
+                        Forms\Components\Group::make([
+                            ...LocaleNameInputs::textAreas('info_text', 'Bilgilendirme metni (EN)', 'Bilgilendirme metni (IT)', 4, 5000),
+                        ])->visible(fn (Get $get): bool => $get('answer_type') === ExtraVariation::TYPE_INFO),
                         Forms\Components\TextInput::make('sort_order')
                             ->label('Sıra')
                             ->numeric()
@@ -81,9 +87,11 @@ class ExtraVariationResource extends Resource
                             ->label('Cevap seçenekleri')
                             ->schema([
                                 Forms\Components\TextInput::make('label')
-                                    ->label('Cevap')
+                                    ->label('Cevap (TR)')
                                     ->required()
-                                    ->maxLength(255),
+                                    ->maxLength(255)
+                                    ->helperText('Eşleştirme anahtarı. Çeviri için EN/IT kullanın.'),
+                                ...LocaleNameInputs::make('label', 'Cevap (EN)', 'Cevap (IT)'),
                             ])
                             ->orderColumn('sort_order')
                             ->minItems(1)

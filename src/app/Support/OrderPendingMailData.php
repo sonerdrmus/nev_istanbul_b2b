@@ -65,11 +65,15 @@ class OrderPendingMailData
                 }
             }
 
+            $isQuick = $quick !== [];
+            $quoteLabel = __('store.cart.price_on_quote');
+
             $items[] = [
                 'name' => (string) $item->product_name,
                 'quantity' => (int) $item->quantity,
-                'unit_price' => self::money((float) $item->price),
-                'subtotal' => self::money((float) $item->subtotal),
+                'is_quick' => $isQuick,
+                'unit_price' => $isQuick ? $quoteLabel : self::money((float) $item->price),
+                'subtotal' => $isQuick ? $quoteLabel : self::money((float) $item->subtotal),
                 'lines' => $lines,
                 'quick_notes' => trim((string) ($quick['notes'] ?? '')),
                 'quick_images' => array_map(
@@ -85,6 +89,22 @@ class OrderPendingMailData
     public static function money(float $amount): string
     {
         return number_format($amount, 2, ',', '.').' ₺';
+    }
+
+    public static function orderTotalLabel(Order $order): string
+    {
+        $order->loadMissing('items');
+        $hasPriced = $order->items->contains(function ($item): bool {
+            $data = is_array($item->variation_data) ? $item->variation_data : [];
+
+            return ! is_array($data['quick_order'] ?? null);
+        });
+
+        if (! $hasPriced) {
+            return __('store.cart.price_on_quote');
+        }
+
+        return self::money((float) $order->total);
     }
 
     public static function statusLabel(Order $order): string

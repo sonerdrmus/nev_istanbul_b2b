@@ -71,6 +71,7 @@ class DealerRequest extends Model
         'city',
         'postcode',
         'country',
+        'preferred_locale',
         'different_delivery_address',
         'delivery_address_line_1',
         'delivery_address_line_2',
@@ -118,6 +119,19 @@ class DealerRequest extends Model
         $fromParts = trim((string) $this->first_name.' '.(string) $this->last_name);
 
         return $fromParts !== '' ? $fromParts : (string) $this->full_name;
+    }
+
+    /**
+     * Bildirim / e-posta dili: kayıtlı tercih → ülke eşlemesi → varsayılan.
+     */
+    public function notificationLocale(): string
+    {
+        $preferred = (string) ($this->preferred_locale ?? '');
+        if (\App\Support\StoreLocale::isSupported($preferred)) {
+            return $preferred;
+        }
+
+        return \App\Support\CountryCatalog::localeForCountry($this->country);
     }
 
     public function businessProfileLabel(): ?string

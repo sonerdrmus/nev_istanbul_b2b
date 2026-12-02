@@ -35,7 +35,7 @@ class OrderPendingAdminMail extends Mailable
                 'items' => OrderPendingMailData::items($this->order),
                 'statusLabel' => OrderPendingMailData::statusLabel($this->order),
                 'adminUrl' => OrderPendingMailData::adminOrderUrl($this->order),
-                'totalFormatted' => OrderPendingMailData::money((float) $this->order->total),
+                'totalFormatted' => OrderPendingMailData::orderTotalLabel($this->order),
                 'shippingFormatted' => OrderPendingMailData::money((float) $this->order->shipping_cost),
             ],
         );

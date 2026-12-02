@@ -4,14 +4,17 @@
     $parentName = (string) ($parentVariation->name ?? '');
     $isMultiple = (bool) $choice->allows_multiple;
     $takenNames = $product->variations->pluck('name')->map(fn ($name) => (string) $name)->all();
-    $stepTitle = $choice->title;
-    if (in_array($stepTitle, $takenNames, true)) {
-        $stepTitle = trim($choice->title).' #'.$choice->id;
+    $stepKey = (string) $choice->title;
+    $stepTitle = $choice->localized_title;
+    if (in_array($stepKey, $takenNames, true)) {
+        $stepKey = trim((string) $choice->title).' #'.$choice->id;
+        $stepTitle = trim($choice->localized_title).' #'.$choice->id;
     }
+    $stepDescription = $choice->localized_description;
     $noneLabel = __('store.product.customization_choice_none');
 @endphp
 <div class="product-variation-block variation-step-panel customization-choice-panel dependent-variation-block variation-step-locked flex flex-row gap-0 mt-3 lg:mt-4"
-     data-variation-name="{{ $stepTitle }}"
+     data-variation-name="{{ $stepKey }}"
      data-variation-label="{{ $stepTitle }}"
      data-variation-type="extra"
      data-depends-on="{{ $parentName }}"
@@ -37,8 +40,8 @@
             <button type="button" class="variation-step-change-btn text-sm font-medium text-primary-600 hover:text-primary-700">{{ __('store.product.change') }}</button>
         </div>
         <div class="variation-step-full p-3.5 sm:p-4 lg:px-5 lg:py-4 hidden">
-            @if(filled($choice->description))
-                <p class="mb-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{{ $choice->description }}</p>
+            @if(filled($stepDescription))
+                <p class="mb-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{{ $stepDescription }}</p>
             @endif
             <style>
                 .cc-option-img { display: block; flex-shrink: 0; border-radius: 0.75rem; object-fit: cover; background: #f1f5f9; }
@@ -51,11 +54,12 @@
                     @php
                         $imageUrl = filled($option->image_path) ? \App\Support\MediaUrl::public($option->image_path) : '';
                         $imageSize = $option->normalizedImageSize();
+                        $optionLabel = $option->localized_label;
                     @endphp
                     <button type="button"
                         class="product-option flex w-full gap-3 rounded-xl border-2 border-slate-300 px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:text-base {{ $imageSize === 'large' ? 'flex-col items-stretch' : 'items-center' }}"
                         data-option="{{ $option->label }}"
-                        data-option-label="{{ $option->label }}"
+                        data-option-label="{{ $optionLabel }}"
                         data-option-id="{{ $option->id }}"
                         data-option-solo="0"
                         data-price-delta="1"
@@ -63,7 +67,7 @@
                         @if($imageUrl !== '')
                             <img src="{{ $imageUrl }}" alt="" class="cc-option-img cc-option-img-{{ $imageSize }}">
                         @endif
-                        <span class="min-w-0 {{ $imageSize === 'large' ? 'text-center' : '' }}">{{ $option->label }}</span>
+                        <span class="min-w-0 {{ $imageSize === 'large' ? 'text-center' : '' }}">{{ $optionLabel }}</span>
                     </button>
                 @endforeach
                 <button type="button"

@@ -228,6 +228,7 @@ return [
         'shipping_note' => 'Kargo ödeme sırasında hesaplanır.',
         'payment_line' => 'Ödeme: Havale / EFT',
         'checkout' => 'Ödemeye Geç',
+        'price_on_quote' => 'Teklif sonrası',
     ],
 
     'checkout' => [
@@ -797,6 +798,9 @@ return [
         'city' => 'İl / şehir',
         'postcode' => 'Posta kodu',
         'country' => 'Ülke',
+        'country_placeholder' => 'Ülke seçin',
+        'country_invalid' => 'Geçerli bir ülke seçin.',
+        'country_locale_hint' => 'Seçtiğiniz ülkeye göre sistem e-postaları uygun dilde gönderilir (TR → Türkçe, IT → İtalyanca, diğer → İngilizce).',
         'different_delivery' => 'Teslimat adresim iş adresinden farklı',
         'different_delivery_hint' => 'İşaretlerseniz siparişlerin gideceği ayrı teslimat adresini girin.',
         'delivery_heading' => 'Teslimat adresi',

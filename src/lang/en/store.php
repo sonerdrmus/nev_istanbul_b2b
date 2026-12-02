@@ -228,6 +228,7 @@ return [
         'shipping_note' => 'Shipping is calculated at checkout.',
         'payment_line' => 'Payment: Wire / bank transfer',
         'checkout' => 'Checkout',
+        'price_on_quote' => 'After quote',
     ],
 
     'checkout' => [
@@ -797,6 +798,9 @@ return [
         'city' => 'City / province',
         'postcode' => 'Postal code',
         'country' => 'Country',
+        'country_placeholder' => 'Select a country',
+        'country_invalid' => 'Please select a valid country.',
+        'country_locale_hint' => 'System emails are sent in the language matching your country (TR → Turkish, IT → Italian, others → English).',
         'different_delivery' => 'My delivery address is different from the business address',
         'different_delivery_hint' => 'Tick this if orders should be shipped to another address.',
         'delivery_heading' => 'Delivery address',

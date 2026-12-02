@@ -66,7 +66,19 @@ class DealerRequestResource extends Resource
                     Forms\Components\TextInput::make('address_line_2')->label('Adres satırı 2')->disabled(),
                     Forms\Components\TextInput::make('city')->label('Şehir')->disabled(),
                     Forms\Components\TextInput::make('postcode')->label('Posta kodu')->disabled(),
-                    Forms\Components\TextInput::make('country')->label('Ülke')->disabled(),
+                    Forms\Components\TextInput::make('country')
+                        ->label('Ülke')
+                        ->formatStateUsing(fn (?string $state): string => filled($state)
+                            ? (\App\Support\CountryCatalog::isValidCode($state)
+                                ? \App\Support\CountryCatalog::label($state, 'tr_TR').' ('.$state.')'
+                                : (string) $state)
+                            : '—')
+                        ->disabled(),
+                    Forms\Components\TextInput::make('preferred_locale')
+                        ->label('Bildirim dili')
+                        ->formatStateUsing(fn (?string $state, DealerRequest $record): string => strtoupper($record->notificationLocale()))
+                        ->disabled()
+                        ->helperText('Ülkeye göre: TR→tr, IT→it, diğer→en'),
                     Forms\Components\Toggle::make('different_delivery_address')->label('Teslimat adresi farklı')->disabled()->columnSpanFull(),
                     Forms\Components\TextInput::make('delivery_address_line_1')
                         ->label('Teslimat adres satırı 1')
@@ -86,6 +98,11 @@ class DealerRequestResource extends Resource
                         ->visible(fn (DealerRequest $record): bool => (bool) $record->different_delivery_address),
                     Forms\Components\TextInput::make('delivery_country')
                         ->label('Teslimat ülke')
+                        ->formatStateUsing(fn (?string $state): string => filled($state)
+                            ? (\App\Support\CountryCatalog::isValidCode($state)
+                                ? \App\Support\CountryCatalog::label($state, 'tr_TR').' ('.$state.')'
+                                : (string) $state)
+                            : '—')
                         ->disabled()
                         ->visible(fn (DealerRequest $record): bool => (bool) $record->different_delivery_address),
                     Forms\Components\Textarea::make('address')->label('Adres (eski kayıt)')->rows(2)->disabled()->columnSpanFull(),

@@ -13,6 +13,7 @@
             default => 'bg-amber-50 text-amber-800 border-amber-100',
         };
         $itemsSubtotal = $order->items->sum(fn ($item) => (float) $item->subtotal);
+        $orderHasPricedItems = $order->items->contains(fn ($item) => ! is_array($item->variation_data['quick_order'] ?? null));
         $meta = array_values(array_filter([
             ['label' => __('store.order_confirmation.placed_at'), 'value' => $order->created_at?->timezone(config('app.timezone'))->format('d.m.Y H:i')],
             ['label' => __('store.order_confirmation.customer'), 'value' => $order->customer_name],
@@ -60,6 +61,9 @@
             </div>
 
             @foreach($order->items as $item)
+                @php
+                    $isQuickOrderLine = is_array($item->variation_data['quick_order'] ?? null);
+                @endphp
                 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <header class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
                         <div class="flex min-w-0 items-start gap-3">
@@ -68,15 +72,21 @@
                                 <h3 class="text-base font-semibold leading-snug text-slate-900">{{ \App\Support\CatalogLabelTranslator::label((string) $item->product_name) }}</h3>
                                 <p class="mt-1 text-sm text-slate-500">
                                     {{ $item->quantity }} {{ __('store.cart.units') }}
-                                    <span class="text-slate-300">·</span>
-                                    {{ __('store.order_confirmation.unit_price') }}
-                                    {{ $selectedCurrency->format($selectedCurrency->convertFromTRY($item->price)) }}
+                                    @unless($isQuickOrderLine)
+                                        <span class="text-slate-300">·</span>
+                                        {{ __('store.order_confirmation.unit_price') }}
+                                        {{ $selectedCurrency->format($selectedCurrency->convertFromTRY($item->price)) }}
+                                    @endunless
                                 </p>
                             </div>
                         </div>
                         <div class="sm:text-right">
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ __('store.order_confirmation.line_total') }}</p>
-                            <p class="mt-0.5 text-lg font-semibold text-slate-900">{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($item->subtotal)) }}</p>
+                            @if($isQuickOrderLine)
+                                <p class="mt-0.5 text-base font-semibold text-slate-500">{{ __('store.cart.price_on_quote') }}</p>
+                            @else
+                                <p class="mt-0.5 text-lg font-semibold text-slate-900">{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($item->subtotal)) }}</p>
+                            @endif
                         </div>
                     </header>
                     <div class="bg-slate-50/60 px-4 py-4 sm:px-5">
@@ -163,9 +173,9 @@
                 <div class="space-y-3 px-5 py-5 text-sm">
                     <div class="flex items-center justify-between gap-3 text-slate-600">
                         <span>{{ __('store.checkout.subtotal') }}</span>
-                        <span class="font-medium text-slate-900">{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($itemsSubtotal)) }}</span>
+                        <span class="font-medium text-slate-900">{{ $orderHasPricedItems ? $selectedCurrency->format($selectedCurrency->convertFromTRY($itemsSubtotal)) : __('store.cart.price_on_quote') }}</span>
                     </div>
-                    @if($order->shipping_method_id)
+                    @if($order->shipping_method_id && $orderHasPricedItems)
                         <div class="flex items-center justify-between gap-3 text-slate-600">
                             <span>{{ __('store.order_confirmation.shipping') }}@if($order->shippingMethod?->name) ({{ $order->shippingMethod->name }})@endif</span>
                             <span class="font-medium text-slate-900">{{ (float) $order->shipping_cost > 0 ? $selectedCurrency->format($selectedCurrency->convertFromTRY((float) $order->shipping_cost)) : __('store.checkout.free') }}</span>
@@ -173,7 +183,7 @@
                     @endif
                     <div class="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 text-base font-semibold text-slate-900">
                         <span>{{ __('store.order_confirmation.total') }}</span>
-                        <span>{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($order->total)) }}</span>
+                        <span>{{ $orderHasPricedItems ? $selectedCurrency->format($selectedCurrency->convertFromTRY($order->total)) : __('store.cart.price_on_quote') }}</span>
                     </div>
                 </div>
                 <div class="flex flex-col gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4">

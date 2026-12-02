@@ -49,6 +49,22 @@ class UserResource extends Resource
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),
+                        Forms\Components\Select::make('country')
+                            ->label('Ülke')
+                            ->options(fn () => \App\Support\CountryCatalog::options('tr'))
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Bayinin bulunduğu ülke. Bildirim dili buna göre seçilir.'),
+                        Forms\Components\Select::make('preferred_locale')
+                            ->label('Bildirim dili')
+                            ->options([
+                                'tr' => 'Türkçe',
+                                'en' => 'English',
+                                'it' => 'Italiano',
+                            ])
+                            ->native(false)
+                            ->nullable()
+                            ->helperText('Boş bırakılırsa ülke eşlemesi kullanılır (TR→tr, IT→it, diğer→en).'),
                         Forms\Components\Select::make('company_id')
                             ->label('Şirket')
                             ->relationship('company', 'name', fn (Builder $query) => $query->where('is_active', true))
@@ -102,6 +118,17 @@ class UserResource extends Resource
                     ->label('E-posta')
                     ->searchable()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('country')
+                    ->label('Ülke')
+                    ->formatStateUsing(fn (?string $state): string => filled($state) && \App\Support\CountryCatalog::isValidCode($state)
+                        ? \App\Support\CountryCatalog::label($state, 'tr_TR')
+                        : (string) ($state ?? '—'))
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('preferred_locale')
+                    ->label('Dil')
+                    ->formatStateUsing(fn (?string $state, User $record): string => strtoupper($record->notificationLocale()))
+                    ->badge()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('company.name')
                     ->label('Şirket')
                     ->sortable(),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LocaleContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -17,9 +18,15 @@ class ExtraVariation extends Model
 
     protected $fillable = [
         'title',
+        'title_en',
+        'title_it',
         'question',
+        'question_en',
+        'question_it',
         'answer_type',
         'info_text',
+        'info_text_en',
+        'info_text_it',
         'sort_order',
         'is_active',
     ];
@@ -55,5 +62,20 @@ class ExtraVariation extends Model
             self::TYPE_TEXTAREA => 'Textarea',
             self::TYPE_INFO => 'Sadece bilgilendirme',
         ];
+    }
+
+    public function getLocalizedTitleAttribute(): string
+    {
+        return LocaleContent::display($this->title, $this->title_en, $this->title_it);
+    }
+
+    public function getLocalizedQuestionAttribute(): string
+    {
+        return LocaleContent::display($this->question, $this->question_en, $this->question_it);
+    }
+
+    public function getLocalizedInfoTextAttribute(): string
+    {
+        return LocaleContent::display($this->info_text, $this->info_text_en, $this->info_text_it);
     }
 }

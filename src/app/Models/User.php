@@ -23,6 +23,8 @@ class User extends Authenticatable implements FilamentUser
         'company_id',
         'name',
         'email',
+        'preferred_locale',
+        'country',
         'password',
         'is_admin',
         'is_approved',
@@ -80,6 +82,19 @@ class User extends Authenticatable implements FilamentUser
     public function isApproved(): bool
     {
         return (bool) $this->is_approved;
+    }
+
+    /**
+     * Bildirim / e-posta dili: kayıtlı tercih → ülke eşlemesi → varsayılan.
+     */
+    public function notificationLocale(): string
+    {
+        $preferred = (string) ($this->preferred_locale ?? '');
+        if (\App\Support\StoreLocale::isSupported($preferred)) {
+            return $preferred;
+        }
+
+        return \App\Support\CountryCatalog::localeForCountry($this->country);
     }
 
     public function orders()

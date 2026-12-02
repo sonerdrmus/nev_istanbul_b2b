@@ -13,8 +13,27 @@ class OrderPendingCustomerMail extends Mailable
 {
     public function __construct(public Order $order)
     {
-        $locale = StoreLocale::isSupported((string) $order->locale) ? (string) $order->locale : 'tr';
+        $locale = $this->resolveLocale();
         $this->locale($locale);
+    }
+
+    private function resolveLocale(): string
+    {
+        $this->order->loadMissing('user');
+        $user = $this->order->user;
+        if ($user instanceof \App\Models\User) {
+            $preferred = $user->notificationLocale();
+            if (StoreLocale::isSupported($preferred)) {
+                return $preferred;
+            }
+        }
+
+        $orderLocale = (string) ($this->order->locale ?? '');
+        if (StoreLocale::isSupported($orderLocale)) {
+            return $orderLocale;
+        }
+
+        return StoreLocale::default();
     }
 
     public function envelope(): Envelope
@@ -35,7 +54,7 @@ class OrderPendingCustomerMail extends Mailable
                 'order' => $this->order,
                 'items' => OrderPendingMailData::items($this->order),
                 'statusLabel' => OrderPendingMailData::statusLabel($this->order),
-                'totalFormatted' => OrderPendingMailData::money((float) $this->order->total),
+                'totalFormatted' => OrderPendingMailData::orderTotalLabel($this->order),
                 'shippingFormatted' => OrderPendingMailData::money((float) $this->order->shipping_cost),
             ],
         );

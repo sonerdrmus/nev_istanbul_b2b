@@ -137,19 +137,26 @@
                                             </div>
                                         @endif
                                         @php
+    $isQuickOrderLine = ! empty($item->is_quick_order) || (is_array($item->quick_order ?? null) && $item->quick_order !== []);
     $unitTry = (float) ($item->unit_price_try ?? $item->subtotal / max(1, (int) $item->quantity));
     $unitConverted = $selectedCurrency->convertFromTRY($unitTry);
 @endphp
+                                        @unless($isQuickOrderLine)
                                         <p class="hidden text-slate-500 text-sm mt-0.5 whitespace-nowrap">
                                             {{ $selectedCurrency->format($unitConverted) }} × {{ $item->quantity }} {{ __('store.cart.units') }}
                                         </p>
+                                        @endunless
                                     </div>
                                     <div class="flex flex-col items-end gap-2">
-                                        @php
-    // $item->subtotal zaten TL cinsinden (getCartItems'da çevrildi)
-    $convertedSubtotal = $selectedCurrency->convertFromTRY($item->subtotal);
-@endphp
-<p class="font-bold text-slate-900 whitespace-nowrap">{{ $selectedCurrency->format($convertedSubtotal) }}</p>
+                                        @if($isQuickOrderLine)
+                                            <p class="text-right text-sm font-semibold text-slate-500">{{ __('store.cart.price_on_quote') }}</p>
+                                        @else
+                                            @php
+                                                // $item->subtotal zaten TL cinsinden (getCartItems'da çevrildi)
+                                                $convertedSubtotal = $selectedCurrency->convertFromTRY($item->subtotal);
+                                            @endphp
+                                            <p class="font-bold text-slate-900 whitespace-nowrap">{{ $selectedCurrency->format($convertedSubtotal) }}</p>
+                                        @endif
                                         <form action="{{ route('store.cart.remove', $item->cart_key) }}" method="POST" onsubmit="return confirm(@js(__('store.cart.remove_confirm')));">
                                             @csrf
                                             <button type="submit" class="text-sm text-red-600 hover:text-red-700 font-medium">{{ __('store.cart.remove') }}</button>
@@ -167,18 +174,18 @@
                 <div class="mt-8 lg:mt-0 lg:col-span-4">
                     <div class="rounded-2xl bg-white border border-slate-200 shadow-sm p-6 sticky top-24">
                         <h2 class="text-lg font-semibold text-slate-900 mb-4">{{ __('store.cart.order_summary') }}</h2>
+                        @php
+                            $cartHasPricedItems = $cartItems->contains(fn ($row) => empty($row->is_quick_order) && (! is_array($row->quick_order ?? null) || $row->quick_order === []));
+                            $convertedCartTotal = $selectedCurrency->convertFromTRY($cartTotal);
+                        @endphp
                         <div class="space-y-2 text-sm">
                             <div class="flex justify-between text-slate-600">
                                 <span>{{ __('store.cart.items_count', ['count' => $cartCount]) }}</span>
-@php
-    // $cartTotal zaten TL cinsinden
-    $convertedCartTotal = $selectedCurrency->convertFromTRY($cartTotal);
-@endphp
-                                <span class="whitespace-nowrap">{{ $selectedCurrency->format($convertedCartTotal) }}</span>
+                                <span class="whitespace-nowrap">{{ $cartHasPricedItems ? $selectedCurrency->format($convertedCartTotal) : __('store.cart.price_on_quote') }}</span>
                             </div>
                             <div class="border-t border-slate-200 pt-3 mt-3 flex justify-between font-semibold text-slate-900 text-base">
                                 <span>{{ __('store.cart.total') }}</span>
-                                <span class="whitespace-nowrap">{{ $selectedCurrency->format($convertedCartTotal) }}</span>
+                                <span class="whitespace-nowrap">{{ $cartHasPricedItems ? $selectedCurrency->format($convertedCartTotal) : __('store.cart.price_on_quote') }}</span>
                             </div>
                         </div>
                         <p class="text-xs text-slate-500 mt-3">{{ __('store.cart.payment_line') }}</p>

@@ -228,6 +228,7 @@ return [
         'shipping_note' => 'La spedizione viene calcolata al checkout.',
         'payment_line' => 'Pagamento: bonifico bancario',
         'checkout' => 'Checkout',
+        'price_on_quote' => 'Dopo il preventivo',
     ],
 
     'checkout' => [
@@ -797,6 +798,9 @@ return [
         'city' => 'Città / provincia',
         'postcode' => 'CAP',
         'country' => 'Paese',
+        'country_placeholder' => 'Seleziona un paese',
+        'country_invalid' => 'Seleziona un paese valido.',
+        'country_locale_hint' => 'Le e-mail di sistema vengono inviate nella lingua del paese selezionato (TR → turco, IT → italiano, altri → inglese).',
         'different_delivery' => 'L’indirizzo di consegna è diverso da quello dell’attività',
         'different_delivery_hint' => 'Seleziona se gli ordini devono essere spediti altrove.',
         'delivery_heading' => 'Indirizzo di consegna',

@@ -123,8 +123,11 @@
                 <h2 class="text-lg font-semibold text-slate-900 mb-4">{{ __('store.checkout.summary') }}</h2>
                 <ul class="space-y-3 divide-y divide-slate-100">
                     @foreach($cartItems as $item)
+                        @php
+                            $isQuickOrderLine = ! empty($item->is_quick_order) || (is_array($item->quick_order ?? null) && $item->quick_order !== []);
+                        @endphp
                         <li class="pt-3 first:pt-0">
-                            <div class="flex justify-between text-sm">
+                            <div class="flex justify-between text-sm gap-3">
                                 <span class="text-slate-600">{{ $item->product->localized_name }} × {{ $item->quantity }}
                                     @if(($item->separate_order ?? null) === 'same')
                                         <span class="mt-1 block text-xs font-semibold text-amber-800">{{ __('store.cart.separate_same') }}</span>
@@ -132,14 +135,17 @@
                                         <span class="mt-1 block text-xs font-semibold text-sky-800">{{ __('store.cart.separate_different') }}</span>
                                     @endif
                                 </span>
-                                @php
-    $convertedSubtotal = $selectedCurrency->convertFromTRY($item->subtotal);
-@endphp
-<span class="font-medium text-slate-900 whitespace-nowrap">{{ $selectedCurrency->format($convertedSubtotal) }}</span>
+                                @if($isQuickOrderLine)
+                                    <span class="shrink-0 text-right text-sm font-semibold text-slate-500">{{ __('store.cart.price_on_quote') }}</span>
+                                @else
+                                    @php $convertedSubtotal = $selectedCurrency->convertFromTRY($item->subtotal); @endphp
+                                    <span class="font-medium text-slate-900 whitespace-nowrap">{{ $selectedCurrency->format($convertedSubtotal) }}</span>
+                                @endif
                             </div>
                             @if(!empty($item->variation_data) && is_array($item->variation_data))
                                 <ul class="mt-1 text-xs text-slate-500 space-y-0.5">
                                     @foreach($item->variation_data as $optName => $optValue)
+                                        @continue($optName === 'quick_order')
                                         @if($optName === 'product_customization')
                                             @if($optValue === 'skipped')
                                                 <li><span class="font-medium text-slate-600">{{ __('store.product.customization_summary_section_label') }}:</span> {{ __('store.product.skip_customization') }}</li>
@@ -225,15 +231,16 @@
                     @endforeach
                 </ul>
                 @php
+                    $checkoutHasPricedItems = $cartItems->contains(fn ($row) => empty($row->is_quick_order) && (! is_array($row->quick_order ?? null) || $row->quick_order === []));
                     $defaultShippingCost = isset($shippingMethods) && $shippingMethods->isNotEmpty() ? $shippingMethods->first()->getCostForCartTotal($cartTotal) : 0;
                     $orderTotal = $cartTotal + $defaultShippingCost;
                 @endphp
                 <div class="mt-4 pt-4 border-t border-slate-200 space-y-2 text-sm">
                     <div class="flex justify-between text-slate-600">
                         <span>{{ __('store.checkout.subtotal') }}</span>
-                        <span id="checkout-subtotal" class="whitespace-nowrap">{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($cartTotal)) }}</span>
+                        <span id="checkout-subtotal" class="whitespace-nowrap">{{ $checkoutHasPricedItems ? $selectedCurrency->format($selectedCurrency->convertFromTRY($cartTotal)) : __('store.cart.price_on_quote') }}</span>
                     </div>
-                    @if(isset($shippingMethods) && $shippingMethods->isNotEmpty())
+                    @if(isset($shippingMethods) && $shippingMethods->isNotEmpty() && $checkoutHasPricedItems)
                         <div class="flex justify-between text-slate-600">
                             <span>{{ __('store.checkout.shipping') }}</span>
                             <span id="checkout-shipping" class="whitespace-nowrap">{{ $defaultShippingCost == 0 ? __('store.checkout.free') : $selectedCurrency->format($selectedCurrency->convertFromTRY($defaultShippingCost)) }}</span>
@@ -242,7 +249,7 @@
                 </div>
                 <div class="mt-3 pt-3 border-t border-slate-200 flex justify-between font-semibold text-slate-900 text-lg">
                     <span>{{ __('store.checkout.total') }}</span>
-                    <span id="checkout-total" class="whitespace-nowrap">{{ $selectedCurrency->format($selectedCurrency->convertFromTRY($orderTotal)) }}</span>
+                    <span id="checkout-total" class="whitespace-nowrap">{{ $checkoutHasPricedItems ? $selectedCurrency->format($selectedCurrency->convertFromTRY($orderTotal)) : __('store.cart.price_on_quote') }}</span>
                 </div>
 
                 <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">

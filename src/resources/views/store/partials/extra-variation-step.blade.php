@@ -4,17 +4,20 @@
     $parentName = (string) ($parentVariation->name ?? '');
     $isMultiple = $extra->answer_type === \App\Models\ExtraVariation::TYPE_RADIO_MULTIPLE;
     $takenNames = $product->variations->pluck('name')->map(fn ($name) => (string) $name)->all();
-    $stepTitle = $extra->title;
-    if (in_array($stepTitle, $takenNames, true)) {
-        $stepTitle = trim($extra->title).' #'.$extra->id;
+    $stepKey = (string) $extra->title;
+    $stepTitle = $extra->localized_title;
+    if (in_array($stepKey, $takenNames, true)) {
+        $stepKey = trim((string) $extra->title).' #'.$extra->id;
+        $stepTitle = trim($extra->localized_title).' #'.$extra->id;
     }
-    $stepQuestion = $extra->question !== '' ? $extra->question : $extra->title;
+    $stepQuestion = filled($extra->question) ? $extra->localized_question : $extra->localized_title;
+    $infoText = $extra->localized_info_text;
 @endphp
 <div class="product-variation-block variation-step-panel extra-variation-panel dependent-variation-block variation-step-locked flex flex-row gap-0 mt-3 lg:mt-4"
      data-extra-variation="1"
      data-extra-answer="{{ $extra->answer_type }}"
      data-extra-confirmed="0"
-     data-variation-name="{{ $stepTitle }}"
+     data-variation-name="{{ $stepKey }}"
      data-variation-label="{{ $stepTitle }}"
      data-variation-type="extra"
      data-depends-on="{{ $parentName }}"
@@ -44,7 +47,7 @@
             @if($extra->isRadio())
                 <div class="space-y-2">
                     @foreach($extra->options as $option)
-                        <button type="button" class="product-option w-full text-left px-4 py-3 rounded-xl border-2 border-slate-300 text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-50 min-h-[3rem]" data-option="{{ $option->label }}" data-option-label="{{ $option->label }}" data-option-id="{{ $option->id }}" data-price-delta="1">{{ $option->label }}</button>
+                        <button type="button" class="product-option w-full text-left px-4 py-3 rounded-xl border-2 border-slate-300 text-sm sm:text-base font-semibold text-slate-700 hover:bg-slate-50 min-h-[3rem]" data-option="{{ $option->label }}" data-option-label="{{ $option->localized_label }}" data-option-id="{{ $option->id }}" data-price-delta="1">{{ $option->localized_label }}</button>
                     @endforeach
                 </div>
                 @if($isMultiple)
@@ -57,7 +60,7 @@
                 <textarea rows="4" maxlength="2000" class="extra-variation-textarea w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-3 text-sm sm:text-base text-slate-800 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/25"></textarea>
                 <button type="button" class="extra-variation-continue-btn mt-3 w-full py-2.5 sm:py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed" disabled>{{ __('store.product.variation_continue') }}</button>
             @else
-                <div class="extra-variation-info-text whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700">{{ $extra->info_text }}</div>
+                <div class="extra-variation-info-text whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-700">{{ $infoText }}</div>
                 <button type="button" class="extra-variation-continue-btn mt-3 w-full py-2.5 sm:py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold shadow-sm">{{ __('store.product.variation_continue') }}</button>
             @endif
         </div>

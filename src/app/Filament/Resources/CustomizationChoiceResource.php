@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\LocaleNameInputs;
 use App\Filament\Resources\CustomizationChoiceResource\Pages;
 use App\Models\CustomizationChoice;
 use App\Models\Product;
@@ -40,13 +41,16 @@ class CustomizationChoiceResource extends Resource
                 Forms\Components\Section::make('Varyasyon')
                     ->schema([
                         Forms\Components\TextInput::make('title')
-                            ->label('Varyasyon başlığı')
+                            ->label('Varyasyon başlığı (TR)')
                             ->required()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->helperText('Eşleştirme anahtarı. Çeviri için EN/IT kullanın.'),
+                        ...LocaleNameInputs::make('title', 'Varyasyon başlığı (EN)', 'Varyasyon başlığı (IT)'),
                         Forms\Components\Textarea::make('description')
-                            ->label('Varyasyon açıklaması')
+                            ->label('Varyasyon açıklaması (TR)')
                             ->rows(3)
                             ->maxLength(2000),
+                        ...LocaleNameInputs::textAreas('description', 'Varyasyon açıklaması (EN)', 'Varyasyon açıklaması (IT)', 3, 2000),
                         Forms\Components\Toggle::make('allows_multiple')
                             ->label('Çoklu seçenek seçilebilsin')
                             ->default(false)
@@ -69,10 +73,12 @@ class CustomizationChoiceResource extends Resource
                             ->label('Seçenekler')
                             ->schema([
                                 Forms\Components\TextInput::make('label')
-                                    ->label('Seçenek')
+                                    ->label('Seçenek (TR)')
                                     ->required()
                                     ->maxLength(255)
+                                    ->helperText('Eşleştirme anahtarı. Çeviri için EN/IT kullanın.')
                                     ->columnSpanFull(),
+                                ...LocaleNameInputs::make('label', 'Seçenek (EN)', 'Seçenek (IT)'),
                                 Forms\Components\FileUpload::make('image_path')
                                     ->label('Görsel')
                                     ->directory('customization_choice_options')

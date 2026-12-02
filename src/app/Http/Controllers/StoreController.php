@@ -278,6 +278,15 @@ class StoreController extends Controller
                 ? ProductCustomizationPrintTotal::lineTotalTryFromVariationData($variationData, $qty)
                 : 0.0;
 
+            $quickOrder = $item['quick_order'] ?? null;
+            $isQuickOrder = is_array($quickOrder) && $quickOrder !== [];
+            // Hızlı sipariş / özel tasarım talebi: fiyat gösterilmez, toplam 0.
+            if ($isQuickOrder) {
+                $unitTry = 0.0;
+                $printUnitTry = 0.0;
+                $printLineTry = 0.0;
+            }
+
             $items->push((object) [
                 'product' => $product,
                 'quantity' => $qty,
@@ -288,7 +297,8 @@ class StoreController extends Controller
                 'print_line_total_try' => $printLineTry,
                 'variation_data' => $item['variation_data'] ?? null,
                 'size_quantities' => $item['size_quantities'] ?? null,
-                'quick_order' => $item['quick_order'] ?? null,
+                'quick_order' => $quickOrder,
+                'is_quick_order' => $isQuickOrder,
                 'separate_order' => null,
             ]);
         }
@@ -990,9 +1000,19 @@ class StoreController extends Controller
                 'shipping_method_id' => $shippingMethod?->id,
                 'shipping_cost' => $shippingCost,
                 'notes' => $request->notes,
-                'locale' => \App\Support\StoreLocale::isSupported(app()->getLocale())
-                    ? app()->getLocale()
-                    : 'tr',
+                'locale' => (function () use ($request): string {
+                    $user = $request->user();
+                    if ($user instanceof \App\Models\User) {
+                        $preferred = $user->notificationLocale();
+                        if (\App\Support\StoreLocale::isSupported($preferred)) {
+                            return $preferred;
+                        }
+                    }
+
+                    return \App\Support\StoreLocale::isSupported(app()->getLocale())
+                        ? app()->getLocale()
+                        : 'tr';
+                })(),
             ]);
 
             foreach ($cartItems as $item) {
