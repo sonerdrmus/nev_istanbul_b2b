@@ -61,8 +61,10 @@ class OptionsRelationManager extends RelationManager
     {
         $type = (string) $this->variation()->type;
         $isPreset = ProductVariationAdminSync::isPresetType($type);
-        // Model seçenekleri yalnızca Model Yönetimi kütüphanesinden gelir; buradan silinemez (düzenlemede yalnızca üst seçenek bağlantısı).
+        // Model seçenekleri yalnızca Model Yönetimi kütüphanesinden gelir; buradan eklenemez/silinemez.
         $isLibraryManaged = $type === 'model_type';
+        // Kumaş/renk vb. preset tiplerde de ek seçenek tanımlanabilsin; sadece model tipi kapalı.
+        $canCreateOptions = ! $isLibraryManaged;
 
         return $table
             ->defaultSort('sort_order')
@@ -70,9 +72,19 @@ class OptionsRelationManager extends RelationManager
             ->paginated([25, 50, 100, 'all'])
             ->defaultPaginationPageOption(25)
             ->emptyStateHeading('Henüz seçenek yok')
-            ->emptyStateDescription($isPreset
-                ? 'Bu tipteki seçenekler Varyasyon yönetimi kütüphanesinden gelir. Varyasyonu kaydettiğinizde liste boşsa otomatik doldurulur.'
-                : 'Seçenekleri «Seçenek ekle» ile tanımlayın.')
+            ->emptyStateDescription(match (true) {
+                $isLibraryManaged => 'Bu tipteki seçenekler yalnızca Varyasyon yönetimi → Model Yönetimi kütüphanesinden gelir; buradan elle eklenemez.',
+                $isPreset => 'Liste boşsa kütüphaneden otomatik doldurulur. İsterseniz «Seçenek ekle» ile de ekleyebilirsiniz.',
+                default => 'Seçenekleri «Seçenek ekle» ile tanımlayın.',
+            })
+            ->emptyStateActions($canCreateOptions ? [
+                Tables\Actions\CreateAction::make()
+                    ->label('Seçenek ekle')
+                    ->icon('heroicon-o-plus')
+                    ->modalWidth(MaxWidth::FourExtraLarge)
+                    ->mutateFormDataUsing(fn (array $data): array => $this->prepareNewOptionData($data))
+                    ->after(fn () => $this->afterOptionsChanged()),
+            ] : [])
             ->columns([
                 Tables\Columns\ImageColumn::make('option_image')
                     ->label('')
@@ -111,14 +123,8 @@ class OptionsRelationManager extends RelationManager
                     ->icon('heroicon-o-plus')
                     ->modalWidth(MaxWidth::FourExtraLarge)
                     ->createAnother(true)
-                    ->visible(! $isPreset)
-                    ->mutateFormDataUsing(function (array $data): array {
-                        if ((int) ($data['sort_order'] ?? 0) === 0) {
-                            $data['sort_order'] = (int) $this->variation()->options()->max('sort_order') + 10;
-                        }
-
-                        return $data;
-                    })
+                    ->visible($canCreateOptions)
+                    ->mutateFormDataUsing(fn (array $data): array => $this->prepareNewOptionData($data))
                     ->after(fn () => $this->afterOptionsChanged()),
             ])
             ->actions([
@@ -137,6 +143,19 @@ class OptionsRelationManager extends RelationManager
                         ->after(fn () => $this->afterOptionsChanged()),
                 ]),
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function prepareNewOptionData(array $data): array
+    {
+        if ((int) ($data['sort_order'] ?? 0) === 0) {
+            $data['sort_order'] = (int) $this->variation()->options()->max('sort_order') + 10;
+        }
+
+        return $data;
     }
 
     protected function afterOptionsChanged(): void

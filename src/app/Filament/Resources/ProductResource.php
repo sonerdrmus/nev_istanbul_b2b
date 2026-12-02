@@ -720,7 +720,7 @@ class ProductResource extends Resource
                     }
                 })
                 ->helperText(fn (Get $get): ?string => match ($get('type')) {
-                    'fabric' => 'Seçenekler yalnızca Varyasyon yönetimi → Kumaş Türü Varyasyonları → Ürünler alanından bu ürüne atanmış kumaşlardan otomatik doldurulur ve güncel tutulur; fiyat çarpanı her kumaş seçeneğinde bu ürün için girilir.',
+                    'fabric' => 'Seçenekler Varyasyon yönetimi → Kumaş Türü Varyasyonları → Ürünler alanından bu ürüne atanmış kumaşlardan otomatik doldurulur; Seçenekler sekmesinden de ek seçenek ekleyebilirsiniz. Fiyat çarpanı her kumaş seçeneğinde bu ürün için girilir.',
                     'label_type' => 'Seçenekler, Etiket Türü Yönetimi kayıtlarından otomatik doldurulur (mevcut seçenek satırlarının yerine geçer); fiyat, etiket kaydındaki tutardan (adet başına) birim fiyata eklenir ve tüm ürünlerde aynıdır.',
                     'certificate_type' => 'Seçenekler, Sertifika Yönetimi kayıtlarından otomatik doldurulur; fiyat çarpanı preset’ten gelir.',
                     'mold_model_type' => 'Seçenekler yalnızca Varyasyon yönetimi → Kalıp Modeli Yönetimi → Ürünler alanından bu ürüne atanmış kalıplardan otomatik doldurulur ve güncel tutulur; fiyat çarpanı preset’ten gelir.',
